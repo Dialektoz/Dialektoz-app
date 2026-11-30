@@ -104,7 +104,10 @@ export function computeStreak(dates: string[]): number {
   return streak;
 }
 
-/** CEFR display label for a level code. */
+/**
+ * CEFR display label for a level code. A level split in two ("A1.1", "a1-2", "A1 Kids")
+ * uses the CEFR prefix: the part before the first ".", "-" or space.
+ */
 export function cefrLabel(code: string): string {
   const map: Record<string, string> = {
     A1: 'Principiante',
@@ -114,5 +117,6 @@ export function cefrLabel(code: string): string {
     C1: 'Avanzado',
     C2: 'Maestría',
   };
-  return map[code?.toUpperCase()] ?? 'Nivel';
+  const prefix = (code ?? '').trim().split(/[.\-\s]/)[0].toUpperCase();
+  return map[prefix] ?? 'Nivel';
 }

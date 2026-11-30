@@ -6,16 +6,21 @@ export const metadata = {
   title: "Resumen | Admin Dialektoz",
 };
 
+// Roles that count as students (same ones the leaderboard uses).
+const STUDENT_ROLES = ["free", "premium", "student_premium"];
+
 async function getStats() {
   const adminClient = createAdminClient();
-  const [{ count: totalUsers }, { count: totalTeachers }] = await Promise.all([
+  const [{ count: totalUsers }, { count: totalTeachers }, { count: totalStudents }] = await Promise.all([
     adminClient.from("profiles").select("*", { count: "exact", head: true }),
     adminClient.from("profiles").select("*", { count: "exact", head: true }).eq("role", "teacher"),
+    adminClient.from("profiles").select("*", { count: "exact", head: true }).in("role", STUDENT_ROLES),
   ]);
 
   return {
     totalUsers: totalUsers ?? 0,
     totalTeachers: totalTeachers ?? 0,
+    totalStudents: totalStudents ?? 0,
   };
 }
 
@@ -47,7 +52,7 @@ export default async function AdminPage() {
     },
     {
       label: "Estudiantes",
-      value: stats.totalUsers - stats.totalTeachers,
+      value: stats.totalStudents,
       icon: BookOpen,
       color: "text-purple-500",
       bg: "bg-purple-500/10",
