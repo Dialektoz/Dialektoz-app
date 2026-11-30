@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { createClient } from '@/utils/supabase/server'
 import { createAdminClient } from '@/utils/supabase/admin'
-import { isRole, canAssignRole, canResetPasswordFor, type Role } from './roles'
+import { deleteAccountCompletely } from '@/lib/deleteAccount'
+import { isRole, canAssignRole, canResetPasswordFor, canDeleteUser, type Role } from './roles'
 
 /** Returns the current user's id + role, or throws if not staff-admin. */
 async function requireActor(): Promise<{ id: string; role: Role }> {
@@ -268,6 +269,59 @@ export async function setUserRole(
   }
 
   revalidatePath('/admin')
+  revalidatePath('/admin/users')
+  revalidatePath('/admin/teachers')
+  return { success: true }
+}
+
+/**
+ * Permanently delete a user from the platform (profile, progress, XP/streak, exam attempts and
+ * their avatar; see src/lib/deleteAccount.ts). Certificates stay as "Titular eliminado" unless
+ * `deleteCertificates` is true.
+ *
+ * Everything is checked here on the server, not just hidden in the UI: the actor's role comes
+ * from the session, the target's from the database, and the person must be confirmed by typing
+ * their exact email. Nobody can delete themselves from here (they use Configuración), nor a
+ * superadmin; only a superadmin can delete an admin (canDeleteUser).
+ */
+export async function deleteUser(
+  userId: string,
+  options: { confirmEmail: string; deleteCertificates?: boolean },
+): Promise<{ success?: boolean; error?: string }> {
+  const actor = await requireActor()
+
+  if (typeof userId !== 'string' || !userId) return { error: 'Usuario no válido.' }
+  if (actor.id === userId) {
+    return { error: 'No puedes eliminar tu propia cuenta desde aquí. Usa Configuración.' }
+  }
+
+  const adminClient = createAdminClient()
+
+  const { data: target } = await adminClient
+    .from('profiles')
+    .select('id, role')
+    .eq('id', userId)
+    .single()
+  if (!target) return { error: 'Usuario no encontrado.' }
+
+  if (!canDeleteUser(actor.role, target.role ?? 'free')) {
+    return { error: 'No tienes permiso para eliminar a este usuario.' }
+  }
+
+  const { data: authUser } = await adminClient.auth.admin.getUserById(userId)
+  const email = authUser?.user?.email ?? ''
+  if (!email) return { error: 'No se pudo obtener el correo del usuario.' }
+  if (String(options?.confirmEmail ?? '').trim().toLowerCase() !== email.toLowerCase()) {
+    return { error: 'El correo escrito no coincide con el del usuario.' }
+  }
+
+  const result = await deleteAccountCompletely(userId, { deleteCertificates: options?.deleteCertificates === true })
+  if (!result.ok) return { error: 'No se pudo eliminar al usuario. Inténtalo de nuevo.' }
+
+  console.log(
+    `[deleteUser] actor=${actor.id} target=${userId} certificates=${options?.deleteCertificates === true ? 'deleted' : 'kept'} at=${new Date().toISOString()}`,
+  )
+
   revalidatePath('/admin/users')
   revalidatePath('/admin/teachers')
   return { success: true }
