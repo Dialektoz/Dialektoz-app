@@ -1,0 +1,46 @@
+<div style="font-family: Arial, Helvetica, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; color: #222222;">
+  <p style="font-size: 20px; font-weight: bold; margin: 0 0 20px;">Dialektoz</p>
+
+  <!-- Español -->
+  <h2 style="font-size: 18px; margin: 0 0 12px;">Confirma tu nuevo correo</h2>
+  <p style="font-size: 15px; line-height: 1.5; margin: 0 0 12px;">
+    Hola, recibimos una solicitud para cambiar el correo de tu cuenta de Dialektoz de {{ .Email }} a {{ .NewEmail }}.
+  </p>
+  <p style="font-size: 15px; line-height: 1.5; margin: 0 0 20px;">
+    Pulsa el botón para confirmar el cambio. Por seguridad, el enlace se puede usar una sola vez y vence en poco tiempo.
+  </p>
+  <p style="margin: 0 0 20px;">
+    <a href="https://www.dialektoz.com/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email_change"
+       style="background-color: #f5b800; color: #000000; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
+      Confirmar el cambio
+    </a>
+  </p>
+  <p style="font-size: 13px; line-height: 1.5; color: #555555; margin: 0 0 24px;">
+    Si no pediste este cambio, ignora este correo: tu correo seguirá igual. Si crees que alguien más intentó entrar a tu cuenta, cambia tu contraseña.
+  </p>
+
+  <hr style="border: none; border-top: 1px solid #dddddd; margin: 0 0 24px;">
+
+  <!-- English -->
+  <h2 style="font-size: 18px; margin: 0 0 12px;">Confirm your new email</h2>
+  <p style="font-size: 15px; line-height: 1.5; margin: 0 0 12px;">
+    Hi, we received a request to change the email of your Dialektoz account from {{ .Email }} to {{ .NewEmail }}.
+  </p>
+  <p style="font-size: 15px; line-height: 1.5; margin: 0 0 20px;">
+    Click the button to confirm the change. For your security, the link can only be used once and expires soon.
+  </p>
+  <p style="margin: 0 0 20px;">
+    <a href="https://www.dialektoz.com/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email_change"
+       style="background-color: #f5b800; color: #000000; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
+      Confirm the change
+    </a>
+  </p>
+  <p style="font-size: 13px; line-height: 1.5; color: #555555; margin: 0 0 24px;">
+    If you didn't request this, ignore this email: your email will stay the same. If you think someone else tried to access your account, change your password.
+  </p>
+
+  <hr style="border: none; border-top: 1px solid #dddddd; margin: 0 0 12px;">
+  <p style="font-size: 12px; color: #888888; margin: 0;">
+    Dialektoz · www.dialektoz.com
+  </p>
+</div>

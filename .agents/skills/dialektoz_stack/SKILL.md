@@ -241,6 +241,12 @@ eliminar la cuenta.
     proveedor) y ven "Crear contraseña". El cambio de correo envía el enlace de confirmación de Supabase
     (depende del correo y de su ajuste "secure email change", que viven solo en el panel);
     `/auth/callback` maneja `type=email_change` y `profiles.email` se sincroniza con un trigger.
+*   **Correos de autenticación (recuperar, invitar, cambiar correo):** salen de `noreply@dialektoz.com` por Zoho SMTP
+    (SPF/DKIM/DMARC en PASS). Las plantillas viven en el **panel de Supabase** (Authentication → Emails → Templates)
+    y hay una copia en `apps/web/supabase/email-templates/` (ES + EN apilados). El botón apunta a **nuestro dominio**
+    (`/auth/recover` o `/auth/confirm?token_hash=…&type=…`, `src/components/auth/ConfirmLink.tsx`), nunca al
+    `supabase.co`: un enlace a otro dominio hacía que Gmail los marcara como phishing. El token se gasta solo al
+    pulsar **Continuar**. Si cambias una plantilla, pégala también en Supabase.
 *   **Descargar mis datos:** `GET /api/account/export`, con la sesión del usuario (RLS), sin service
     role ni claves de examen.
 *   **Eliminar cuenta** (`app/settings/actions.ts`, `deleteMyAccount`): aviso permanente con casilla
