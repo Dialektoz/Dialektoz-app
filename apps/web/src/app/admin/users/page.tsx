@@ -60,7 +60,7 @@ export default async function UsersPage() {
         </p>
       </div>
 
-      <UsersTable users={users} actorRole={actorRole} />
+      <UsersTable users={users} actorRole={actorRole} actorId={user!.id} />
     </div>
   );
 }

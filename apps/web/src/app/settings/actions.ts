@@ -1,9 +1,8 @@
 'use server'
 
 import { createClient as createVerifierClient } from '@supabase/supabase-js'
-import { createAdminClient } from '@/utils/supabase/admin'
 import { getCurrentProfile, getCurrentUser } from '@/utils/supabase/session'
-import { deletePrefix } from '@/lib/r2'
+import { deleteAccountCompletely } from '@/lib/deleteAccount'
 
 export interface DeleteAccountInput {
   /** The person ticked "I understand this is permanent" (enforced here, not just in the UI). */
@@ -58,17 +57,10 @@ export async function deleteMyAccount(input: DeleteAccountInput): Promise<{ ok?:
     }
   }
 
-  const { error: deleteError } = await createAdminClient().auth.admin.deleteUser(user.id)
-  if (deleteError) {
-    console.error('[deleteMyAccount] deleteUser failed', { uid: user.id, message: deleteError.message })
+  // Certificates are kept (anonymized by the database) so they stay verifiable.
+  const result = await deleteAccountCompletely(user.id)
+  if (!result.ok) {
     return { error: 'No pudimos eliminar tu cuenta. Inténtalo de nuevo o escríbenos a info@dialektoz.com.' }
-  }
-
-  // Best effort: the account is already gone, so a storage hiccup must not look like a failure.
-  try {
-    await deletePrefix(`avatars/${user.id}/`)
-  } catch (e) {
-    console.error('[deleteMyAccount] avatar cleanup failed', { uid: user.id, message: (e as Error).message })
   }
 
   console.log(`[deleteMyAccount] deleted uid=${user.id} at=${new Date().toISOString()}`)

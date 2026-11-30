@@ -3,8 +3,9 @@
 import { useMemo, useState } from 'react'
 import { Search, Users } from 'lucide-react'
 import RoleSelector from './RoleSelector'
+import DeleteUserButton from './DeleteUserButton'
 import GenerateRecoveryLinkButton from '../GenerateRecoveryLinkButton'
-import { ALL_ROLES, ROLE_LABEL, canResetPasswordFor } from '../roles'
+import { ALL_ROLES, ROLE_LABEL, canDeleteUser, canResetPasswordFor } from '../roles'
 
 type UserRow = {
   id: string
@@ -14,7 +15,7 @@ type UserRow = {
   email: string | null
 }
 
-export default function UsersTable({ users, actorRole }: { users: UserRow[]; actorRole: string }) {
+export default function UsersTable({ users, actorRole, actorId }: { users: UserRow[]; actorRole: string; actorId: string }) {
   const [query, setQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState<string>('all')
 
@@ -86,6 +87,7 @@ export default function UsersTable({ users, actorRole }: { users: UserRow[]; act
                 <th className="text-left px-6 py-4 font-medium">Correo</th>
                 <th className="text-left px-6 py-4 font-medium">Rol</th>
                 <th className="text-left px-6 py-4 font-medium">Acceso</th>
+                <th className="text-left px-6 py-4 font-medium"><span className="sr-only">Eliminar</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -104,6 +106,18 @@ export default function UsersTable({ users, actorRole }: { users: UserRow[]; act
                       <GenerateRecoveryLinkButton
                         userId={u.id}
                         userName={[u.first_name, u.last_name].filter(Boolean).join(' ') || undefined}
+                      />
+                    ) : (
+                      <span className="text-foreground/30">—</span>
+                    )}
+                  </td>
+                  <td className="px-6 py-4">
+                    {u.id !== actorId && canDeleteUser(actorRole, u.role ?? 'free') ? (
+                      <DeleteUserButton
+                        userId={u.id}
+                        name={[u.first_name, u.last_name].filter(Boolean).join(' ') || u.email || 'Sin nombre'}
+                        email={u.email}
+                        role={u.role ?? 'free'}
                       />
                     ) : (
                       <span className="text-foreground/30">—</span>
