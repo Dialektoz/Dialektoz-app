@@ -61,6 +61,16 @@ La arquitectura de la base de datos refleja la progresión holística real del p
     pública vía `/verify` y `/certificate/[serial]`.
 5.  **Perfiles y roles (`profiles`):** `student`, `teacher`, `admin`, `superadmin` — ver
     `perf-security` SKILL.md para las reglas de RLS y gating por rol en el middleware.
+    La clasificación (`get_leaderboard`) solo lista estudiantes (`free`, `premium`, `student_premium`):
+    staff y cuentas de prueba de staff no aparecen. El panel `/admin` cuenta "Estudiantes" por rol.
+6.  **Códigos de nivel:** texto libre y único (`levels.code`; el admin los guarda en MAYÚSCULAS). Un nivel dividido
+    puede llamarse `A1.1`/`A1.2` (se crea con "Otro" en el admin; el importador usa `"level": "a1.1"`).
+    `cefrLabel` (`src/lib/learning.ts`) usa el prefijo antes de `.`, `-` o espacio para la etiqueta CEFR.
+    Cada nivel tiene su examen: un trigger crea la fila de `exams` al insertar el nivel.
+    **Nunca borres un nivel con certificados emitidos** (la cascada borra lecciones, exámenes y certificados). Para
+    mover lecciones entre niveles antes del lanzamiento se usa un SQL de una sola operación (cambia `level_id`,
+    pone el orden al final del destino y renumera ambos niveles); con alumnos reales haría falta una operación
+    segura con aviso del efecto en progreso y elegibilidad (aún no existe).
 
 ## 5. Editor de Contenido: Arquitectura de Bloques
 
