@@ -25,6 +25,8 @@ aplican en orden alfabético (que es orden cronológico).
 | `20261108180000_lesson_author.sql` | Autor por lección (`author_name`, `author_id`), se llena solo al crear. **Aplicar en producción antes de desplegar el código que lo lee** |
 | `20261115000000_account_deletion_support.sql` | Permite **eliminar cuentas**: el perfil se borra con su usuario, los niveles creados quedan sin creador, los certificados se conservan como "Titular eliminado"; sincroniza `profiles.email` al cambiar el correo. **Aplicar en producción antes de desplegar "Eliminar cuenta"** |
 | `20261121000000_reorder_lessons.sql` | Función `reorder_lessons(nivel, lista de ids)`: reordena las lecciones de un nivel de forma atómica (renumera 1…n); usa los permisos de siempre (RLS de staff). **Aplicar en producción antes de desplegar el reordenamiento** |
+| `20261129000000_leaderboard_students_only.sql` | La clasificación (`get_leaderboard`, `get_my_leaderboard_rank`) solo incluye **estudiantes** (`free`, `premium`, `student_premium`; sin rol cuenta como estudiante) y ya no muestra el prefijo del correo como nombre (usa "Estudiante"). **Aplicar antes de lanzar** |
+| `20261129000100_exams_for_new_levels.sql` | Cada nivel nuevo recibe su fila de `exams` con un trigger, y rellena los niveles que no tenían examen. Sin esto un nivel creado después de la migración de certificación no se puede certificar. **Aplicar antes de crear A1.1/A1.2** |
 
 ## Nota importante sobre el baseline
 
