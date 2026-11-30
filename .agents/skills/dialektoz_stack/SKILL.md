@@ -84,6 +84,13 @@ bloques. La arquitectura vive en `src/components/editor/blocks/`:
 *   **Agregar un bloque nuevo** = crear un archivo en `blocks/<categoria>/` + una línea de
     import y una entrada en el array `BLOCKS` de `registry.ts`. Nada más del editor/renderer
     necesita cambiar. ~32 bloques ya registrados (texto, media, layout, actividades).
+*   **El registro también lo importan las páginas del alumno** (lección, examen). Por eso un `Editor` pesado no
+    se importa de forma estática en el módulo del bloque: `RichTextEditor` (TipTap/ProseMirror, ~120 KB gzip) se carga
+    con `next/dynamic` en `RichTextBlock` y `FlashcardsBlock`. Si añades un editor con una librería grande, haz lo mismo
+    y comprueba que ninguna ruta del alumno la lista en `.next/server/app/**/page_client-reference-manifest.js`.
+*   **Rendimiento de las páginas del alumno:** la base (us-east-1) y las funciones de Vercel (iad1) están en la misma
+    región. Lo que cuenta es el número de viajes a Supabase encadenados: paralelizar lo independiente con `Promise.all`
+    (ej. `getDashboardData`, `getRoadmap`, la página de lección: 2 etapas) y no volver a hacer `await` en serie.
 *   **Compatibilidad hacia atrás sin migraciones**: cuando cambia la forma de los datos de un
     bloque (ej. agregar un modo nuevo), el bloque normaliza los datos viejos él mismo al
     leerlos — no hay migraciones de base de datos para el contenido JSON de las lecciones. Ver
