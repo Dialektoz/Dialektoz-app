@@ -8,11 +8,19 @@ también en el panel (y viceversa). Todas están en español e inglés en el mis
 | Archivo | Plantilla en Supabase | Asunto (Subject) | ¿Se usa hoy? |
 |---|---|---|---|
 | `reset-password.html` | Reset password | Restablece tu contraseña · Reset your password | Sí (olvidé mi contraseña y reenvío de acceso a profesores) |
-| `invite-user.html` | Invite user | Te invitaron a Dialektoz · You've been invited to Dialektoz | Sí (invitar profesores) |
+| `invite-user.html` | Invite user | Te invitaron a Dialektoz · You've been invited to Dialektoz | Sí (invitar profesores). Es un **diseño propio del equipo** (solo en español, con el nombre del profesor); aquí está tal cual está en Supabase, con los enlaces ya cambiados a nuestro dominio |
 | `change-email-address.html` | Change email address | Confirma tu nuevo correo · Confirm your new email | Sí (cambiar correo en Configuración) |
 | `confirm-sign-up.html` | Confirm sign up | Confirma tu correo · Confirm your email | No (el registro no pide confirmar el correo); lista por si se activa |
 | `magic-link.html` | Magic link or OTP | Tu enlace para entrar · Your sign-in link | No; lista por si se usa |
 | `reauthentication.html` | Reauthentication | Tu código de verificación · Your verification code | No; lista por si se usa |
+| `password-changed.html` | Password changed (notificación) | Tu contraseña se cambió · Your password was changed | Sí, automática |
+| `email-address-changed.html` | Email address changed (notificación) | El correo de tu cuenta se cambió · Your account email was changed | Sí, automática |
+| `sign-in-method-linked.html` | Sign-in method linked (notificación) | Se vinculó un método de acceso · A sign-in method was linked | Sí, automática (p. ej. al entrar con Google) |
+| `sign-in-method-removed.html` | Sign-in method removed (notificación) | Se desvinculó un método de acceso · A sign-in method was removed | Sí, automática |
+
+Las notificaciones de seguridad (las 4 últimas) no llevan enlace: solo avisan y dan un correo de contacto. Las de
+"Phone number changed" y "MFA method added/removed" siguen con el texto por defecto de Supabase porque la plataforma
+no usa teléfono ni MFA.
 
 ## Por qué el enlace va a `www.dialektoz.com` y no a `supabase.co`
 
