@@ -7,7 +7,7 @@ import MobileBottomNav from '@/components/layout/MobileBottomNav'
 import { createClient } from '@/utils/supabase/server'
 import { ArrowLeft, Clock } from 'lucide-react'
 import { notFound, redirect } from 'next/navigation'
-import { getCompletedLessonIds, computeUnlocked } from '@/lib/learning'
+import { computeUnlocked } from '@/lib/learning'
 import LessonExperience from '@/components/learn/LessonExperience'
 
 export default async function LessonViewPage({
@@ -18,23 +18,32 @@ export default async function LessonViewPage({
   const { code: rawCode, lessonId } = await params
   const code = decodeURIComponent(rawCode) // handles custom codes with spaces (%20)
   const supabase = await createClient()
-  const user = await getCurrentUser()
 
-  const { data: lesson } = await supabase
-    .from('lessons')
-    .select('id, title, description, skill_type, duration_minutes, content, quiz, published, level_id, author_name')
-    .eq('id', lessonId)
-    .single()
+  // Stage 1: who is asking and the lesson itself (independent of each other).
+  const [user, { data: lesson }] = await Promise.all([
+    getCurrentUser(),
+    supabase
+      .from('lessons')
+      .select('id, title, description, skill_type, duration_minutes, content, quiz, published, level_id, author_name')
+      .eq('id', lessonId)
+      .single(),
+  ])
 
   if (!lesson || !lesson.published) notFound()
 
-  // Sibling lessons (for prev/next navigation and sequential gating).
-  const { data: siblings } = await supabase
-    .from('lessons')
-    .select('id')
-    .eq('level_id', lesson.level_id)
-    .eq('published', true)
-    .order('order', { ascending: true })
+  // Stage 2: the sibling lessons (prev/next and gating) and this user's progress, together.
+  // The user's progress rows are few, so one read serves both the gating and this lesson's status.
+  const [{ data: siblings }, { data: progressRows }] = await Promise.all([
+    supabase
+      .from('lessons')
+      .select('id')
+      .eq('level_id', lesson.level_id)
+      .eq('published', true)
+      .order('order', { ascending: true }),
+    user
+      ? supabase.from('user_progress').select('lesson_id, status').eq('user_id', user.id)
+      : Promise.resolve({ data: null }),
+  ])
 
   const siblingLessons = siblings ?? []
   const ids = siblingLessons.map((s) => s.id)
@@ -43,21 +52,16 @@ export default async function LessonViewPage({
   const nextLessonId = idx >= 0 && idx < ids.length - 1 ? ids[idx + 1] : null
 
   // Sequential gating: block direct URL access to a locked lesson.
-  const completedInLevel = await getCompletedLessonIds(supabase, user?.id ?? null, ids)
+  const rows = (progressRows ?? []) as { lesson_id: string; status: string }[]
+  const siblingIds = new Set(ids)
+  const completedInLevel = new Set(rows.filter((r) => r.status === 'completed' && siblingIds.has(r.lesson_id)).map((r) => r.lesson_id))
   const unlocked = computeUnlocked(siblingLessons, completedInLevel)
   if (!unlocked.has(lesson.id)) redirect(`/learn/${code.toLowerCase()}`)
 
   // Current progress status for this user + lesson.
   let initialStatus: 'not_started' | 'in_progress' | 'completed' = 'not_started'
-  if (user) {
-    const { data: prog } = await supabase
-      .from('user_progress')
-      .select('status')
-      .eq('user_id', user.id)
-      .eq('lesson_id', lesson.id)
-      .maybeSingle()
-    if (prog?.status) initialStatus = prog.status
-  }
+  const mine = rows.find((r) => r.lesson_id === lesson.id)
+  if (mine?.status === 'in_progress' || mine?.status === 'completed') initialStatus = mine.status
 
   const hasContent = Array.isArray(lesson.content) && lesson.content.length > 0
 

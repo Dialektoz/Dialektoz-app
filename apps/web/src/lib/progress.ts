@@ -77,21 +77,20 @@ interface LessonRow {
  * headline stats and a per-skill breakdown.
  */
 export async function getRoadmap(supabase: SupabaseClient, userId: string | null): Promise<RoadmapData> {
-  const [{ data: levels }, { data: lessons }] = await Promise.all([
+  // All four reads are independent, so they go out together (one round trip instead of two).
+  const [{ data: levels }, { data: lessons }, { data: prog }, { data: act }] = await Promise.all([
     supabase.from('levels').select('id, code, title, description, order_index').eq('published', true).order('order_index', { ascending: true }),
     supabase.from('lessons').select('id, level_id, title, "order", skill_type, duration_minutes').eq('published', true).order('order', { ascending: true }),
+    userId
+      ? supabase.from('user_progress').select('lesson_id, status, score').eq('user_id', userId)
+      : Promise.resolve({ data: null }),
+    userId
+      ? supabase.from('user_activity').select('activity_date, xp_earned, minutes').eq('user_id', userId)
+      : Promise.resolve({ data: null }),
   ]);
 
-  let progressRows: { lesson_id: string; status: string; score: number | null }[] = [];
-  let activity: { activity_date: string; xp_earned: number; minutes: number }[] = [];
-  if (userId) {
-    const [{ data: prog }, { data: act }] = await Promise.all([
-      supabase.from('user_progress').select('lesson_id, status, score').eq('user_id', userId),
-      supabase.from('user_activity').select('activity_date, xp_earned, minutes').eq('user_id', userId),
-    ]);
-    progressRows = prog ?? [];
-    activity = act ?? [];
-  }
+  const progressRows = (prog as { lesson_id: string; status: string; score: number | null }[] | null) ?? [];
+  const activity = (act as { activity_date: string; xp_earned: number; minutes: number }[] | null) ?? [];
 
   const levelRows = (levels as LevelRow[]) ?? [];
   const lessonRows = (lessons as LessonRow[]) ?? [];

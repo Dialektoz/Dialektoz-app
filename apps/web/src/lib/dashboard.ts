@@ -66,21 +66,20 @@ export interface DashboardData {
 }
 
 export async function getDashboardData(supabase: SupabaseClient, userId: string | null): Promise<DashboardData> {
-  const [{ data: levels }, { data: lessons }] = await Promise.all([
+  // All four reads are independent, so they go out together (one round trip instead of two).
+  const [{ data: levels }, { data: lessons }, { data: prog }, { data: act }] = await Promise.all([
     supabase.from('levels').select('id, code, title, description, order_index').eq('published', true).order('order_index', { ascending: true }),
     supabase.from('lessons').select('id, level_id, title, "order", duration_minutes').eq('published', true).order('order', { ascending: true }),
+    userId
+      ? supabase.from('user_progress').select('lesson_id, status, score, last_accessed_at').eq('user_id', userId)
+      : Promise.resolve({ data: null }),
+    userId
+      ? supabase.from('user_activity').select('activity_date, xp_earned').eq('user_id', userId)
+      : Promise.resolve({ data: null }),
   ]);
 
-  let progress: ProgressRow[] = [];
-  let activity: { activity_date: string; xp_earned: number }[] = [];
-  if (userId) {
-    const [{ data: prog }, { data: act }] = await Promise.all([
-      supabase.from('user_progress').select('lesson_id, status, score, last_accessed_at').eq('user_id', userId),
-      supabase.from('user_activity').select('activity_date, xp_earned').eq('user_id', userId),
-    ]);
-    progress = (prog as ProgressRow[]) ?? [];
-    activity = (act as { activity_date: string; xp_earned: number }[]) ?? [];
-  }
+  const progress = (prog as ProgressRow[] | null) ?? [];
+  const activity = (act as { activity_date: string; xp_earned: number }[] | null) ?? [];
 
   const levelRows = (levels as LevelRow[]) ?? [];
   const lessonRows = (lessons as LessonRow[]) ?? [];
