@@ -242,6 +242,13 @@ eliminar la cuenta.
     política de privacidad lo describe.
 *   **Orden de despliegue:** aplicar la migración en producción **antes** de desplegar "Eliminar
     cuenta"; sin ella, `deleteUser` falla (y no se borra nada).
+*   **Eliminar usuarios desde `/admin/users`** (`deleteUser` en `app/admin/actions.ts`, botón/modal en
+    `admin/users/DeleteUserButton.tsx`): solo `admin` y `superadmin`; nadie elimina a un `superadmin`, a un `admin`
+    solo lo elimina un `superadmin` y nadie se elimina a sí mismo ahí (`canDeleteUser` en `admin/roles.ts`, validado
+    en el servidor). Exige casilla de aceptación y escribir el correo exacto. Usa el mismo helper que "Eliminar mi
+    cuenta" (`src/lib/deleteAccount.ts`, una sola definición de "eliminar una cuenta"): cascada de perfil, progreso,
+    XP, intentos y foto de R2. Los certificados quedan como "Titular eliminado" salvo que se marque la casilla
+    "También eliminar sus certificados". Lo subido a R2 por un profesor para sus lecciones no se borra.
 
 ## 12. Development Language Guidelines
 
