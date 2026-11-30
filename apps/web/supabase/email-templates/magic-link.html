@@ -1,0 +1,46 @@
+<div style="font-family: Arial, Helvetica, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; color: #222222;">
+  <p style="font-size: 20px; font-weight: bold; margin: 0 0 20px;">Dialektoz</p>
+
+  <!-- Español -->
+  <h2 style="font-size: 18px; margin: 0 0 12px;">Tu enlace para entrar</h2>
+  <p style="font-size: 15px; line-height: 1.5; margin: 0 0 12px;">
+    Hola, pediste entrar a tu cuenta de Dialektoz ({{ .Email }}).
+  </p>
+  <p style="font-size: 15px; line-height: 1.5; margin: 0 0 20px;">
+    Pulsa el botón para iniciar sesión. El enlace se puede usar una sola vez y vence en poco tiempo.
+  </p>
+  <p style="margin: 0 0 20px;">
+    <a href="https://www.dialektoz.com/auth/confirm?token_hash={{ .TokenHash }}&amp;type=magiclink"
+       style="background-color: #f5b800; color: #000000; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
+      Entrar a Dialektoz
+    </a>
+  </p>
+  <p style="font-size: 13px; line-height: 1.5; color: #555555; margin: 0 0 24px;">
+    Si no lo pediste, puedes ignorar este correo.
+  </p>
+
+  <hr style="border: none; border-top: 1px solid #dddddd; margin: 0 0 24px;">
+
+  <!-- English -->
+  <h2 style="font-size: 18px; margin: 0 0 12px;">Your sign-in link</h2>
+  <p style="font-size: 15px; line-height: 1.5; margin: 0 0 12px;">
+    Hi, you asked to sign in to your Dialektoz account ({{ .Email }}).
+  </p>
+  <p style="font-size: 15px; line-height: 1.5; margin: 0 0 20px;">
+    Click the button to sign in. The link can only be used once and expires soon.
+  </p>
+  <p style="margin: 0 0 20px;">
+    <a href="https://www.dialektoz.com/auth/confirm?token_hash={{ .TokenHash }}&amp;type=magiclink"
+       style="background-color: #f5b800; color: #000000; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
+      Sign in to Dialektoz
+    </a>
+  </p>
+  <p style="font-size: 13px; line-height: 1.5; color: #555555; margin: 0 0 24px;">
+    If you didn't request this, you can ignore this email.
+  </p>
+
+  <hr style="border: none; border-top: 1px solid #dddddd; margin: 0 0 12px;">
+  <p style="font-size: 12px; color: #888888; margin: 0;">
+    Dialektoz · www.dialektoz.com
+  </p>
+</div>
