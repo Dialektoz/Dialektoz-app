@@ -6,8 +6,15 @@ import { Layers, Plus, Trash2, RotateCw, Type, Image as ImageIcon } from 'lucide
 import { defineBlock } from '../types';
 import { CText, ctText, ctColor } from '../../textColor';
 import { UploadDropzone } from '../../UploadDropzone';
-import { RichTextEditor } from '../../RichTextEditor';
+import dynamic from 'next/dynamic';
 import { RichText } from '../RichText';
+
+// Loaded on demand: TipTap/ProseMirror are ~150 KB gzipped and only the lesson editor needs them. The block
+// registry is also imported by the student lesson and exam pages, which must not download the editor.
+const RichTextEditor = dynamic(() => import('../../RichTextEditor').then((m) => m.RichTextEditor), {
+  ssr: false,
+  loading: () => <div className="min-h-[60px] rounded-lg border border-border bg-muted/20 animate-pulse" />,
+});
 
 type CardFront = { kind: 'text'; doc: JSONContent } | { kind: 'image'; url: string; alt?: string };
 interface Card {

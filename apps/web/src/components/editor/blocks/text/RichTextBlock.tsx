@@ -1,10 +1,17 @@
 'use client';
 
 import type { JSONContent } from '@tiptap/react';
+import dynamic from 'next/dynamic';
 import { FileText } from 'lucide-react';
 import { defineBlock } from '../types';
-import { RichTextEditor } from '../../RichTextEditor';
 import { RichText } from '../RichText';
+
+// Loaded on demand: TipTap/ProseMirror are ~150 KB gzipped and only the lesson editor needs them. The block
+// registry is also imported by the student lesson and exam pages, which must not download the editor.
+const RichTextEditor = dynamic(() => import('../../RichTextEditor').then((m) => m.RichTextEditor), {
+  ssr: false,
+  loading: () => <div className="min-h-[100px] rounded-lg border border-border bg-muted/20 animate-pulse" />,
+});
 
 export interface RichTextData {
   doc: JSONContent;
