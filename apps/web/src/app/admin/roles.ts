@@ -84,3 +84,18 @@ export function canResetPasswordFor(actor: string, targetRole: string): boolean 
 export function canManageTarget(actor: string, targetCurrent: string): boolean {
   return assignableRolesFor(actor).some((r) => canAssignRole(actor, targetCurrent, r))
 }
+
+/**
+ * Can `actor` permanently delete a user at `targetRole`? (Never oneself: the caller also checks ids.)
+ * Deleting an account is the most destructive thing the panel does, so it follows the strictest hierarchy:
+ *   - Only admin and superadmin may delete.
+ *   - Superadmin accounts: nobody (irrevocable).
+ *   - Admin accounts: superadmin only.
+ *   - Everyone else (teachers and students): admin and superadmin.
+ */
+export function canDeleteUser(actor: string, targetRole: string): boolean {
+  if (actor !== 'admin' && actor !== 'superadmin') return false
+  if (targetRole === 'superadmin') return false
+  if (targetRole === 'admin') return actor === 'superadmin'
+  return true
+}
