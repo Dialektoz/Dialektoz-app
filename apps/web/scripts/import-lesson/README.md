@@ -59,8 +59,8 @@ ignorada por git.
 > creas el contenido y el chat te entrega el JSON y la lista de archivos a crear. Tú solo importas y
 > verificas en la página.
 
-Ejemplos: [`examples/all-blocks/lesson.json`](examples/all-blocks/lesson.json) (los 32 tipos de bloque menos
-audio y documento; ideal para probar: usa `demo-1.png` y `demo-2.png`, cualquier imagen renombrada) y
+Ejemplos: [`examples/all-blocks/lesson.json`](examples/all-blocks/lesson.json) (todos los tipos de bloque menos
+audio, documento y speaking; ideal para probar: usa `demo-1.png` y `demo-2.png`, cualquier imagen renombrada) y
 [`examples/in-on-under/lesson.json`](examples/in-on-under/lesson.json) (lección corta real).
 
 | Campo | Obligatorio | Notas |
@@ -77,7 +77,7 @@ audio y documento; ideal para probar: usa `demo-1.png` y `demo-2.png`, cualquier
 Los archivos se escriben solo con su nombre (sin carpetas) y se reemplazan por la URL pública:
 `"img"` para imágenes y `"file"` para audio, video y documentos (o `"url"` https externa).
 
-### Bloques soportados (los 32 del editor)
+### Bloques soportados (los 33 del editor)
 
 | Grupo | `type` y campos |
 |---|---|
@@ -85,7 +85,7 @@ Los archivos se escriben solo con su nombre (sin carpetas) y se reemplazan por l
 | Imágenes | `image` (`img`, `alt`, `caption`) · `gallery` (`images`: `{img, caption}`) |
 | Media | `audio` (`file`|`url`, `title`) · `video` (`file`|`url`, `caption`) · `file` (`file`|`url`, `name`, `showPreview`) · `embed` (`url`, `height` 100–1200) |
 | Estructura | `table` (`rows`, `hasHeader`) · `divider` · `accordion` (`items`: `{title, body}`) · `tabs` (`tabs`: `{label, body}`) · `timeline` (`events`: `{date, title, description}`) · `columns` (`columns`: 2–4 listas de bloques) · `container` (`title`, `variant`, `children`) · `code` (`code`, `language`) · `button` (`label`, `url`, `align`, `variant`) |
-| Actividades | `quiz` (`question`, `options`, `correctIndex`, `feedback`) · `multi-choice` (`correctIndices`) · `true-false` (`statement`, `answer`) · `fill-blank` (`text` con `{{respuesta}}`) · `short-answer` (`answers`, `caseSensitive`) · `ordering` (`items` en el orden correcto) · `matching` (`pairs`: `{left, right}`) · `classification` (`categories`: `{name, items}`) · `swipe` (`categoryLeft`, `categoryRight`, `items`: `{label, category 0|1}`) · `essay` (`minWords`, `placeholder`) · `flashcards` (`cards`: `{front|front_img, front_alt, back}`) · `image-hotspot` (`img`, `spots`: `{x, y, label}`, `correctSpot` opcional) · `image-labeling` (`img`, `points`: `{x, y, label}`) |
+| Actividades | `quiz` (`question`, `options`, `correctIndex`, `feedback`) · `multi-choice` (`correctIndices`) · `true-false` (`statement`, `answer`) · `fill-blank` (`text` con `{{respuesta}}`) · `short-answer` (`answers`, `caseSensitive`) · `ordering` (`items` en el orden correcto) · `matching` (`pairs`: `{left, right}`) · `classification` (`categories`: `{name, items}`) · `swipe` (`categoryLeft`, `categoryRight`, `items`: `{label, category 0|1}`) · `essay` (`minWords`, `placeholder`) · `flashcards` (`cards`: `{front|front_img, front_alt, back}`) · `image-hotspot` (`img`, `spots`: `{x, y, label}`, `correctSpot` opcional) · `image-labeling` (`img`, `points`: `{x, y, label}`) · `speaking` (`prompt`, `phrases`: `{text, tip, file|url}`; solo práctica) |
 
 Los textos de `heading`/`callout`/`quote` y de las actividades pueden ser un texto o
 `{ "t": "texto", "c": "#RRGGBB" }` (con color). `x` e `y` son porcentajes (0–100) desde la esquina superior

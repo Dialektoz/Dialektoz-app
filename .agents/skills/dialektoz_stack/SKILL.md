@@ -83,7 +83,7 @@ bloques. La arquitectura vive en `src/components/editor/blocks/`:
     nunca importa un bloque concreto — todo se resuelve vía `registry.ts`.
 *   **Agregar un bloque nuevo** = crear un archivo en `blocks/<categoria>/` + una línea de
     import y una entrada en el array `BLOCKS` de `registry.ts`. Nada más del editor/renderer
-    necesita cambiar. ~32 bloques ya registrados (texto, media, layout, actividades).
+    necesita cambiar. ~33 bloques ya registrados (texto, media, layout, actividades).
 *   **El registro también lo importan las páginas del alumno** (lección, examen). Por eso un `Editor` pesado no
     se importa de forma estática en el módulo del bloque: `RichTextEditor` (TipTap/ProseMirror, ~120 KB gzip) se carga
     con `next/dynamic` en `RichTextBlock` y `FlashcardsBlock`. Si añades un editor con una librería grande, haz lo mismo
@@ -111,6 +111,12 @@ bloques. La arquitectura vive en `src/components/editor/blocks/`:
     bloque** — no hay crédito parcial (ej. `ClassificationBlock`/`SwipeBlock` solo reportan
     `true` si el alumno acertó el 100% del bloque). Si una actividad futura necesita crédito
     parcial, eso requiere extender `LessonAttempt.tsx`; hoy no lo soporta.
+*   **Speaking** (`interactive/SpeakingBlock.tsx`, tipo `speaking`): "grabar y comparar". La grabación
+    (`MediaRecorder`) vive solo en memoria del navegador: **no se sube ni se guarda**. No puntúa. El modelo es el
+    audio del profesor o, sin él, `speechSynthesis`. Necesita `microphone=(self)` en `Permissions-Policy`
+    (`next.config.ts`). Una calificación automática futura recibiría el mismo `Blob`; si el audio sale del
+    dispositivo, hay que actualizar antes la política de privacidad. Página de prueba: `/demo/speaking`
+    (no existe en producción).
 *   **Media**: subida de imágenes/archivos vía `UploadDropzone.tsx` + `useR2Upload.ts` (R2
     presignado). El patrón estándar de un campo de imagen es dropzone **o** URL pegada a
     mano — ver `ImageBlock.tsx`.
@@ -160,7 +166,7 @@ Cada lección guarda su autor en `lessons.author_name` (texto que ven los estudi
 
 Hay dos vías, ambas extras: el editor de bloques sigue siendo la vía principal y ninguna cambia
 esquema, RLS ni tipos de bloque. Las dos comparten el validador `src/lib/lessonImport.ts`, que cubre
-**los 32 tipos de bloque**, las preguntas de Evaluación (`quiz`) y archivos de imagen, audio, video y
+**los 33 tipos de bloque**, las preguntas de Evaluación (`quiz`) y archivos de imagen, audio, video y
 documentos.
 
 *   **Flujo pensado:** planear y corregir la lección en un chat al que se le pega

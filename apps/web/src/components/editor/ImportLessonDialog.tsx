@@ -42,7 +42,7 @@ const FIELD_LABELS: Record<string, string> = {
 const KIND_LABEL: Record<MediaKind, string> = { image: 'imagen', audio: 'audio', video: 'video', file: 'documento' };
 const ACTIVITY_TYPES = [
   'quiz', 'multi-choice', 'true-false', 'fill-blank', 'short-answer', 'ordering', 'matching',
-  'classification', 'swipe', 'essay', 'flashcards', 'image-hotspot', 'image-labeling',
+  'classification', 'swipe', 'essay', 'flashcards', 'image-hotspot', 'image-labeling', 'speaking',
 ];
 
 const mb = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -63,6 +63,7 @@ function verificationNotes(types: string[], quizTypes: string[], quizCount: numb
   if (has('video') || has('embed')) notes.push('Comprueba que el video o la incrustación se ven (algunos sitios bloquean ser incrustados).');
   if (has('audio')) notes.push('Reproduce el audio.');
   if (has('file')) notes.push('Abre el documento o PDF.');
+  if (has('speaking')) notes.push('Escucha cada frase del ejercicio de speaking y graba una para probar el micrófono.');
   if (types.some((t) => ACTIVITY_TYPES.includes(t))) {
     notes.push('Prueba las actividades como estudiante: responde bien y mal para ver el resultado.');
     if (quizCount === 0) notes.push('Las actividades del Contenido son práctica libre y no puntúan; lo que puntúa va en Evaluación.');
