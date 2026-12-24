@@ -86,7 +86,7 @@ export const SUPPORTED_TYPES = [
   'heading', 'text', 'callout', 'quote', 'image', 'gallery', 'table', 'divider',
   'audio', 'video', 'file', 'embed', 'button', 'accordion', 'tabs', 'timeline', 'columns', 'container', 'code',
   'quiz', 'multi-choice', 'true-false', 'fill-blank', 'short-answer', 'ordering', 'matching', 'classification',
-  'swipe', 'essay', 'flashcards', 'image-hotspot', 'image-labeling',
+  'swipe', 'essay', 'flashcards', 'image-hotspot', 'image-labeling', 'speaking',
 ];
 
 /**
@@ -812,6 +812,21 @@ const BUILDERS: Record<string, Builder> = {
       minWords: b.minWords === undefined ? 0 : intIn(b.minWords, 0, 10000, `${path}.minWords`, ctx.errors),
       placeholder: str(b.placeholder, `${path}.placeholder`, ctx.errors, 'Escribe tu respuesta…'),
     };
+  },
+  speaking: (b, path, ctx) => {
+    checkKeys(b, ['prompt', 'phrases'], path, ctx.errors);
+    const phrases = list(b.phrases, `${path}.phrases`, ctx.errors, 1, 'frase').map((ph, i) => {
+      const p = `${path}.phrases[${i}]`;
+      const o = rec(ph, p, ctx.errors, ['text', 'tip', 'file', 'url']);
+      // The teacher's recording is optional: without it the device's voice reads the phrase.
+      const hasAudio = o.file !== undefined || o.url !== undefined;
+      return {
+        text: reqStr(o.text, `${p}.text`, ctx.errors),
+        tip: str(o.tip, `${p}.tip`, ctx.errors),
+        audioUrl: hasAudio ? fileOrUrl(o, 'audio', p, ctx) : '',
+      };
+    });
+    return { prompt: str(b.prompt, `${path}.prompt`, ctx.errors, 'Escucha, repite y compara.'), phrases };
   },
   flashcards: (b, path, ctx) => {
     checkKeys(b, ['cards'], path, ctx.errors);

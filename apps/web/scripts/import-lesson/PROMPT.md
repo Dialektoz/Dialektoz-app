@@ -79,6 +79,7 @@ Actividades
 - matching: { "type":"matching", "prompt":CText, "pairs":[ { "left":CText, "right":"texto" } ] }  (mín. 2 pares; los "right" no se repiten)
 - classification: { "type":"classification", "prompt":CText, "categories":[ { "name":CText, "items":[CText,...] } ] }  (mín. 2 categorías; cada ítem va en su categoría correcta)
 - swipe: { "type":"swipe", "prompt":CText, "categoryLeft":CText, "categoryRight":CText, "items":[ { "label":CText, "category":0|1 } ] }  (0 = izquierda, 1 = derecha)
+- speaking: { "type":"speaking", "prompt":"Escucha, repite y compara.", "phrases":[ { "text":"I am a student.", "tip":"consejo corto de pronunciación en español" } ] }  (práctica libre: el alumno escucha, se graba y compara; no puntúa y va solo en "content". Cada frase puede llevar "file":"frase-1.mp3" con el audio del profesor; sin él la lee la voz del dispositivo)
 - essay: { "type":"essay", "prompt":CText, "minWords":0, "placeholder":"Escribe tu respuesta…" }
 - flashcards: { "type":"flashcards", "cards":[ { "front":"cat", "back":"gato" }, { "front_img":"gato.png", "front_alt":"un gato", "back":"gato" } ] }
 - image-hotspot: { "type":"image-hotspot", "img":"mapa.png", "prompt":CText, "spots":[ { "x":25, "y":40, "label":"texto que aparece" } ], "correctSpot": 0 }  ("correctSpot" es opcional: solo en "quiz", si quieres que sea una pregunta "toca el punto correcto"; sin él, es para explorar y no puntúa)

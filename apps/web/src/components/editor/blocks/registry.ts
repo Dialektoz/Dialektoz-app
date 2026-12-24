@@ -37,6 +37,7 @@ import { SwipeBlock } from './interactive/SwipeBlock';
 import { EssayBlock } from './interactive/EssayBlock';
 import { ImageHotspotBlock } from './interactive/ImageHotspotBlock';
 import { ImageLabelingBlock } from './interactive/ImageLabelingBlock';
+import { SpeakingBlock } from './interactive/SpeakingBlock';
 
 /**
  * The ordered list of every registered block. To add a new block:
@@ -77,6 +78,7 @@ export const BLOCKS: BlockDefinition[] = [
   EssayBlock,
   ImageHotspotBlock,
   ImageLabelingBlock,
+  SpeakingBlock,
 ] as BlockDefinition[];
 
 const REGISTRY = new Map<string, BlockDefinition>(BLOCKS.map((b) => [b.type, b]));
